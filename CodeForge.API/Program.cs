@@ -1,4 +1,6 @@
 using CodeForge.API.Data;
+using CodeForge.API.Repositories.Implementation;
+using CodeForge.API.Repositories.Interface;
 using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.SwaggerUI;
 
@@ -23,7 +25,10 @@ namespace CodeForge.API
                 options.UseSqlServer(builder.Configuration.GetConnectionString("CodeForgeConnectionString"));
             });
 
-            var app = builder.Build();
+            // Inject the services
+            builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+
+			var app = builder.Build();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
