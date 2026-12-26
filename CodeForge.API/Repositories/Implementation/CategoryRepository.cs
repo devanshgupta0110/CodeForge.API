@@ -23,6 +23,21 @@ namespace CodeForge.API.Repositories.Implementation
 			return category;
 		}
 
+		public async Task<Category?> DeleteAsync(Guid id)
+		{
+			var existingCategory = await _dbContext.Categories.FirstOrDefaultAsync(x => x.Id == id);
+
+			if (existingCategory is null)
+			{
+				return null;
+			}
+
+			_dbContext.Categories.Remove(existingCategory);
+			await _dbContext.SaveChangesAsync();
+			return existingCategory;
+		}
+
+
 		public async Task<IEnumerable<Category>> GetAllAsync()
 		{
 			return await _dbContext.Categories.ToListAsync();
