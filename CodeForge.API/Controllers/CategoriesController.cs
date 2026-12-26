@@ -42,8 +42,92 @@ namespace CodeForge.API.Controllers
 			return Ok(response);
 		}
 
+		// GET: https://localhost:7242/api/Categories
+		[HttpGet]
+		public async Task<IActionResult> GetAllCategories()
+		{
+			var categories = await categoryRepository.GetAllAsync();
+
+			// Map Domain Models to DTOs
+
+			var response = new List<CategoryDto>();
+			foreach (var category in categories)
+			{
+				response.Add(new CategoryDto
+				{
+					Id = category.Id,
+					Name = category.Name,
+					UrlHandle = category.UrlHandle
+				});
+			}
+			return Ok(response);
+		}
+
+		// GET: https://localhost:7242/api/Categories/{id} 
+
+		// Guid type is used for unique identifiers, and it is suitable for scenarios where you need to generate unique IDs across different systems or databases. In this case, we are using Guid as the identifier for categories.
+		[HttpGet("{id}")]
+		public async Task<IActionResult> GetCategoryById(Guid id)
+		{
+			var existingCategory = await categoryRepository.GetById(id);
+			if (existingCategory == null)
+			{
+				return NotFound();
+			}
+			var response = new CategoryDto
+			{
+				Id = existingCategory.Id,
+				Name = existingCategory.Name,
+				UrlHandle = existingCategory.UrlHandle
+			};
+			return Ok(response);
+		}
+
+		// Put method for updateing the Id
+		// PUT: https://localhost:7242/api/Categories/{id} 
+		[HttpPut]
+		[Route("{id:Guid}")]
+		public async Task<IActionResult> EditCategory([FromRoute] Guid id, UpdateCategoryRequestDto request)
+		{
+			// Convert DTO to Domain Model
+			var category = new Category
+			{
+				Id = id,
+				Name = request.Name,
+				UrlHandle = request.UrlHandle
+			};
+
+			
+			category = await categoryRepository.UpdateAsync(category);
+
+			if(category == null)
+			{
+				return NotFound();
+			}
+
+			// Convert Domain Model to DTO
+			var response = new CategoryDto
+			{
+				Id = category.Id,
+				Name = category.Name,
+				UrlHandle = category.UrlHandle
+			};
+			return Ok(response);
+		}
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
